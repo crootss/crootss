@@ -27,6 +27,9 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* clip: fokus keyboard (Tab) ke tautan di slide lain tidak bisa menggulir
+     viewport dan menggeser semua slide; hidden hanya untuk browser lama. */
+  overflow: clip;
   perspective: var(--croot-perspective);
   perspective-origin: 50% 50%;
   touch-action: none;
@@ -43,7 +46,7 @@
   height: 0;
   transform-style: preserve-3d;
   transform-origin: 0 0;
-  transition: transform var(--croot-speed) var(--croot-ease);
+  transition: transform var(--croot-speed) var(--croot-ease), rotate .3s ease-out;
 }
 
 /* will-change hanya saat kamera bergerak. Setelah diam, browser me-raster
@@ -70,6 +73,10 @@
   --croot-rz: 0;
   --croot-scale: 1;
 }
+/* --croot-world (kerangka dunia, diatur croot.js) hanya untuk node teratas. */
+:where(.croot-node .croot-node) {
+  --croot-world: translate(0);
+}
 
 .croot-ready .croot-node {
   position: absolute;
@@ -80,6 +87,7 @@
   backface-visibility: hidden;
   transform:
     translate(-50%, -50%)
+    var(--croot-world, translate(0))
     translate3d(calc(var(--croot-x) * 1px), calc(var(--croot-y) * 1px), calc(var(--croot-z) * 1px))
     rotateX(calc(var(--croot-rx) * 1deg))
     rotateY(calc(var(--croot-ry) * 1deg))
@@ -114,6 +122,81 @@
 /* Anak dari node aktif adalah bagian kontennya → jangan diredupkan. */
 .croot-ready:not(.croot-overview) .croot-active > .croot-node:not(.croot-active) {
   opacity: 1;
+}
+
+/* ---------- Tata letak 3D otomatis (data-croot-layout) ---------- */
+/* Saat Esc, susunan 3D membuka jadi dinding datar bersama gerak kamera. */
+.croot-ready .croot-stage .croot-node.croot-arranged {
+  transition:
+    transform var(--croot-speed) var(--croot-ease),
+    opacity var(--croot-speed) var(--croot-ease),
+    visibility var(--croot-speed);
+}
+/* Slide yang sudah dilewati kamera tidak menutupi slide aktif. */
+.croot-viewport .croot-stage .croot-node.croot-front {
+  visibility: hidden;
+}
+.croot-viewport .croot-stage .croot-node.croot-front:not(:has(.croot-node)) {
+  opacity: 0;
+}
+
+/* ---------- Fragmen: isi muncul bertahap (data-croot-fragment) ---------- */
+/* Hanya disembunyikan setelah croot.js jalan; tanpa JS, di overview, dan saat
+   dicetak semuanya terlihat. Memakai `translate`/`scale`, bukan `transform`,
+   supaya node anak pun bisa jadi fragmen. */
+.croot-ready [data-croot-fragment] {
+  transition: opacity .5s, visibility .5s, translate .5s cubic-bezier(.2, .7, .2, 1), scale .5s cubic-bezier(.2, .7, .2, 1), filter .5s;
+}
+.croot-ready:not(.croot-overview) .croot-stage [data-croot-fragment]:not(.croot-shown):not([data-croot-fx="mark"]) {
+  opacity: 0;
+  visibility: hidden;
+}
+.croot-ready:not(.croot-overview) [data-croot-fragment]:not(.croot-shown):not([data-croot-fx]) {
+  translate: 0 24px;
+}
+/* zoom: membesar dari titiknya; depth: datang dari depan layar;
+   focus: meredup saat fragmen berikutnya muncul; mark: selalu terlihat, hanya
+   diberi class .croot-shown / .croot-now untuk digayakan sendiri. */
+.croot-ready:not(.croot-overview) [data-croot-fx="zoom"]:not(.croot-shown) {
+  scale: .5;
+}
+.croot-ready:not(.croot-overview) [data-croot-fx="depth"]:not(.croot-shown) {
+  scale: 1.8;
+  filter: blur(12px);
+}
+.croot-ready:not(.croot-overview):not(.croot-page) .croot-active [data-croot-fx="focus"].croot-shown:not(.croot-now) {
+  opacity: .35;
+}
+
+/* ---------- Kamera bebas & alat panggung ---------- */
+.croot-ready.croot-free .croot-stage {
+  transition: none;
+}
+.croot-explore .croot-stage {
+  user-select: none;
+}
+.croot-blackout::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+}
+.croot-laser,
+.croot-laser .croot-node {
+  cursor: none;
+}
+.croot-dot {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--croot-laser, #ff2d2d);
+  box-shadow: 0 0 18px 6px color-mix(in srgb, var(--croot-laser, #ff2d2d) 55%, transparent);
+  pointer-events: none;
 }
 
 /* ---------- UI ---------- */
@@ -217,6 +300,14 @@
   }
 }
 
+/* Salinan diam untuk preview presenter */
+.croot-preview *,
+.croot-preview *::before,
+.croot-preview *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* ---------- Jendela presenter ---------- */
 .croot-presenter {
   margin: 0;
@@ -241,8 +332,46 @@
   opacity: .7;
 }
 .croot-presenter .cp-now {
-  margin: 24px 0 12px;
-  font-size: 30px;
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.croot-presenter .cp-pace {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: #1f6f43;
+}
+.croot-presenter .cp-pace:empty {
+  display: none;
+}
+.croot-presenter .cp-pace.cp-late {
+  background: #b3261e;
+}
+.croot-presenter .cp-pace.cp-early {
+  background: #2f4f8f;
+}
+.croot-presenter .cp-views {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 24px;
+  margin: 20px 0;
+}
+.croot-presenter .cp-view {
+  min-width: 0;
+}
+.croot-presenter .cp-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  outline: 1px solid rgba(255, 255, 255, .2);
+}
+.croot-presenter .cp-frame iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+/* Laser diarahkan dari preview langkah sekarang */
+.croot-presenter .cp-view-next iframe {
+  pointer-events: none;
 }
 .croot-presenter .cp-notes {
   font-size: 24px;
@@ -252,7 +381,12 @@
 }
 .croot-presenter .cp-empty,
 .croot-presenter .cp-next {
-  opacity: .6;
+  opacity: .7;
+}
+.croot-presenter .cp-next {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.56;
 }
 .croot-presenter .cp-nav {
   display: flex;

@@ -143,6 +143,10 @@ def jalankan_chrome(chrome, profil, sandbox=True):
                 # Profil baru di Linux menunggu keyring desktop (D-Bus) sebelum
                 # permintaan jaringan pertama; tanpa ini navigasi bisa macet.
                 '--password-store=basic', '--use-mock-keychain',
+                # Model 3D (croot-model.js) butuh WebGL; tanpa GPU dipakai versi
+                # perangkat lunak. "Unsafe" berlaku untuk situs asing; di sini
+                # hanya deck sendiri yang dibuka.
+                '--enable-unsafe-swiftshader',
                 '--disable-background-networking', '--disable-component-update', '--disable-sync',
                 'about:blank']
     if 'headless-shell' not in os.path.basename(chrome):

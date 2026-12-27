@@ -16,6 +16,7 @@ on:
     branches: [main]
     paths:
       - croot.js
+      - croot-model.js
       - crootss.css
   workflow_dispatch:
     inputs:
@@ -47,6 +48,7 @@ jobs:
       - name: Tes
         run: |
           node --check croot.js
+          node --check croot-model.js
           node --test 'test/*.test.mjs'
 
       - name: Tentukan versi berikutnya
@@ -95,8 +97,9 @@ jobs:
         run: |
           mkdir dist
           npx --yes esbuild@0.24.0 croot.js --minify --legal-comments=inline --outfile=dist/croot.min.js
+          npx --yes esbuild@0.24.0 croot-model.js --minify --legal-comments=inline --outfile=dist/croot-model.min.js
           npx --yes esbuild@0.24.0 crootss.css --minify --legal-comments=inline --outfile=dist/crootss.min.css
-          cp croot.js crootss.css dist/
+          cp croot.js croot-model.js crootss.css dist/
           sed -i "1s|^|/* $TAG */\n|" dist/*
 
       - name: Buat tag & GitHub Release

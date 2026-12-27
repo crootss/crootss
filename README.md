@@ -1,8 +1,8 @@
 # crootss
 
-Engine presentasi spatial 3D berbasis **CSS 3D transforms** murni: `crootss.css` (layout & animasi) + `croot.js` (kamera & navigasi). Tanpa dependency, ±9 KB minified.
+Engine presentasi spatial 3D berbasis **CSS 3D transforms** murni: `crootss.css` (layout & animasi) + `croot.js` (kamera & navigasi). Tanpa dependency, ±12 KB terkompresi (gzip).
 
-Dokumentasi lengkap: https://crootss.if.co.id/docs/
+Dokumentasi lengkap: https://crootss.if.co.id/docs/ · Demo 3D: https://crootss.if.co.id/3d/
 
 ## Pakai via CDN
 
@@ -44,10 +44,32 @@ Tanpa JS, semua node tampil sebagai dokumen biasa (tetap bisa dibaca & diindeks)
 | `data-croot-pullback` | Pada root: kekuatan efek kamera mundur di tengah perpindahan (default `1`, `0` = mati). |
 | `data-croot-overview` | Pada root: selector node big picture. Overview membingkai node ini, dan → setelah langkah terakhir kembali ke sana. |
 | `data-croot-debug` | Pada root: tandai node yang isinya meluap (garis putus merah, elemen penyebabnya ikut ditandai) dan tulis daftarnya di console. Hapus sebelum tampil. |
+| `data-croot-layout` | Pada root: tata letak 3D otomatis (`ring`, `helix`, `tunnel`, `stairs`, `grid`) untuk slide tanpa posisi sendiri. `Esc` membukanya jadi dinding datar. |
+| `data-croot-fragment` | Pada elemen di dalam node: muncul per klik. Angka opsional; angka sama muncul bersamaan. Efek: `data-croot-fx="zoom\|depth\|focus\|mark"`. |
+| `data-croot-explore` | Pada root: gulir untuk zoom, seret untuk menggeser, `Shift` + seret untuk memutar ruang. |
+| `data-croot-tilt` | Pada root: ruang miring mengikuti mouse, dalam derajat. |
+| `data-croot-duration` / `data-croot-time` | Lama presentasi (root) dan jatah satu langkah (node), dalam menit, untuk pemantau waktu di presenter. |
 | `data-croot-zoom` | Pada gambar/diagram/video: saat node-nya aktif, ketuk untuk layar penuh (`Esc` menutup). Untuk gambar lanskap di ponsel. |
 | `class="croot-notes"` | Pada `<aside>` di dalam node: catatan pembicara. Tidak tampil di slide, hanya di jendela presenter. |
 
 Posisi juga bisa ditulis sebagai custom property di CSS, misalnya untuk tata letak berbeda di ponsel: `#kartu { --croot-x: 1400; }`. Nilainya tidak terwariskan ke node anak.
+
+## Presentasi 3D
+
+```html
+<main class="croot-viewport" data-croot data-croot-layout="ring" data-croot-tilt="4">
+  <div class="croot-stage">
+    <section class="croot-node" data-croot-step="1">…</section>
+    <section class="croot-node" data-croot-step="2" data-croot-view="35deg 78deg 9m">
+      <model-viewer src="mesin.glb" alt="Mesin"></model-viewer>
+      <p data-croot-fragment data-croot-view="20deg 65deg 3m" data-croot-view-target="0m 3m 0m">Bagian atas</p>
+    </section>
+  </div>
+</main>
+<script type="module" src="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/croot-model.min.js"></script>
+```
+
+`croot-model.js` opsional: hanya perlu untuk model glTF/GLB. Ia memuat [model-viewer](https://modelviewer.dev/) (±235 KB terkompresi) dan menggerakkan kameranya mengikuti langkah dan fragmen. Panduan: https://crootss.if.co.id/docs/3d/
 
 ## Konvensi: mulai dari big picture
 
@@ -95,7 +117,8 @@ Alat ini menulis SVG garis dan label ke HTML, serta posisi `--croot-x/y/scale` u
 - **Klik langsung**: klik node mana pun; urutan linier ikut tersinkron.
 - **Overview**: `Esc` → kamera membingkai node big picture (`data-croot-overview`), atau tanpa itu mundur sampai seluruh kanvas muat di layar.
 - **URL**: setiap node punya alamat `#/<id>`, overview di `#/overview`.
-- **Presenter**: `P` membuka jendela kedua berisi catatan pembicara (`<aside class="croot-notes">`), langkah berikutnya, pengatur waktu, dan jam. Tampilkan jendela utama di proyektor (layar penuh dengan `F11`), lalu kendalikan dari jendela presenter atau jendela utama, keduanya tersinkron.
+- **Presenter**: `P` membuka jendela kedua berisi preview langkah sekarang dan berikutnya, catatan pembicara (`<aside class="croot-notes">`), pengatur waktu, dan jam. Mouse di atas preview menjadi laser di layar penonton. Tampilkan jendela utama di proyektor (layar penuh dengan `F11`), lalu kendalikan dari jendela presenter atau jendela utama, keduanya tersinkron.
+- **Panggung**: `L` laser, `B` layar hitam, `F` layar penuh.
 - **Cetak / PDF**: `Ctrl+P` (atau `?print` di URL) mencetak satu langkah per halaman 1280×720, sama dengan yang tampil di layar. Pilih "Simpan sebagai PDF" untuk mengirim ke promotor, panitia, atau arsip. Node yang diputar (`rx`/`ry`) dicetak datar. PDF otomatis tanpa dialog: `curl -s https://raw.githubusercontent.com/crootss/crootss/main/tools/pdf.py | python3 - folder-slide hasil.pdf` (memakai Chrome/Edge/Chromium terpasang; `?print=pdf` menyiapkan halaman tanpa dialog dan menandai `<html data-croot-print="siap">`).
 
 ### Catatan pembicara
@@ -112,15 +135,18 @@ Alat ini menulis SVG garis dan label ke HTML, serta posisi `--croot-x/y/scale` u
 ```js
 import { croot } from 'https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/croot.min.js';
 
-const deck = croot('#deck', { fit: 0.9, pullback: 1, hash: true, keyboard: true, touch: true, overview: '#peta', debug: false, presenter: true });
+const deck = croot('#deck', { fit: 0.9, pullback: 1, hash: true, keyboard: true, touch: true, overview: '#peta', debug: false, presenter: true, layout: null, tilt: 0, explore: false, tools: true });
 deck.next(); deck.prev(); deck.goto(3); deck.goto('id-node'); deck.overview();
+deck.layout('tunnel'); // ganti tata letak 3D
+deck.fragments;        // { shown, total } di node aktif
+deck.laser(); deck.blackout();
 deck.presenter();      // buka jendela presenter (null bila popup diblokir)
 deck.print();          // dialog cetak, satu langkah per halaman
 deck.checkOverflow();  // [{ node, elements }] node yang isinya meluap
 deck.current; deck.index; deck.isOverview; deck.steps; deck.bigPicture; deck.destroy();
 
 deck.root.addEventListener('croot:enter', (e) => console.log(e.target, e.detail.index));
-// juga: croot:leave (di node), croot:overview (di root)
+// juga: croot:leave dan croot:fragment (di node), croot:overview (di root)
 ```
 
 `croot()` idempoten: memanggilnya pada root yang sudah aktif mengembalikan instance yang sama.
@@ -145,6 +171,7 @@ Library dan [tema](https://github.com/crootss/themes) diberi versi terpisah. Pas
 
 | crootss | themes | Catatan |
 | :-- | :-- | :-- |
+| v0.7.0 | v0.7.0 | Tata letak 3D otomatis, isi bertahap, model 3D, kamera bebas, presenter dengan preview dan pemantau waktu, laser; tema: `layers` |
 | v0.6.0 | v0.6.1 | Ekspor PDF tanpa dialog (`?print=pdf`, `tools/pdf.py`), `data-croot-zoom`, deteksi isi meluap lebih tepat; tema: stiker tetap di dalam slide di ponsel |
 | v0.5.0 | v0.6.0 | Presenter, cetak/PDF, debug isi meluap; tema: kartu potret, kartu saudara diredupkan di ponsel |
 | v0.4.0 | v0.5.0, v0.4.0 | Big picture (`data-croot-overview`); tema: diagram, animasi, `matrix`, `figure`, `flow vertical`, `byline` |
@@ -190,5 +217,6 @@ Untuk demo di repo ini, jalankan server di root repo lalu buka `http://localhost
 Mengikuti [konvensi CrootJS](https://croot.js.org/docs/conventions): vanilla ES module tanpa build, HTML/CSS/JS di file terpisah (tanpa `<style>`, `<script>` inline, `style=""`, atau `onclick`). Panduan tim development ada di [crootss/crootss-dev](https://github.com/crootss/crootss-dev).
 
 - Demo: lihat [Menjalankan slide di komputer sendiri](#menjalankan-slide-di-komputer-sendiri).
+- Agen AI: [`skills/crootss/SKILL.md`](skills/crootss/SKILL.md) berisi panduan membuat deck untuk agen seperti Claude Code.
 - Tes: `node --test 'test/*.test.mjs'`
-- Rilis: otomatis. Setiap push ke `main` yang mengubah `croot.js` / `crootss.css` membuat tag + GitHub Release (lihat `.github/workflows/release.yml`). Naik versi mengikuti pesan commit: `feat:` → minor, `feat!:` / `BREAKING CHANGE` → major, lainnya → patch. Bisa dipaksa dengan `#minor` / `#major`.
+- Rilis: otomatis. Setiap push ke `main` yang mengubah `croot.js` / `croot-model.js` / `crootss.css` membuat tag + GitHub Release (lihat `.github/workflows/release.yml`). Naik versi mengikuti pesan commit: `feat:` → minor, `feat!:` / `BREAKING CHANGE` → major, lainnya → patch. Bisa dipaksa dengan `#minor` / `#major`.

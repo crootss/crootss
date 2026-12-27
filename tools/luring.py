@@ -43,6 +43,10 @@ POLA = {
         r'<link\b(?=[^>]*\brel=["\'][^"\']*\b(?:stylesheet|modulepreload|preload|icon|manifest)\b)[^>]*?\bhref=["\'](?P<u>[^"\']+)',
         r'<(?:script|img|source|video|audio|track|iframe|embed)\b[^>]*?\bsrc=["\'](?P<u>[^"\']+)',
         r'<video\b[^>]*?\bposter=["\'](?P<u>[^"\']+)',
+        # Model 3D (croot-model.js)
+        r'<model-viewer\b[^>]*?\ssrc=["\'](?P<u>[^"\']+)',
+        r'<model-viewer\b[^>]*?\bposter=["\'](?P<u>[^"\']+)',
+        r'<model-viewer\b[^>]*?\benvironment-image=["\'](?P<u>[^"\']+)',
     ],
     'css': [
         r'@import\s+"(?P<u>[^"]+)"',
