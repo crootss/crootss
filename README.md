@@ -7,8 +7,8 @@ Dokumentasi lengkap: https://crootss.if.co.id/docs/ · Demo 3D: https://crootss.
 ## Pakai via CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/crootss.min.css">
-<script type="module" src="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/croot.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.7.0/crootss.min.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.7.0/croot.min.js"></script>
 ```
 
 `croot.js` adalah ES module tanpa dependency dan aktif otomatis. Selalu pin versi (lihat [Releases](https://github.com/crootss/crootss/releases)), jangan `@latest`.
@@ -66,7 +66,7 @@ Posisi juga bisa ditulis sebagai custom property di CSS, misalnya untuk tata let
     </section>
   </div>
 </main>
-<script type="module" src="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/croot-model.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/crootss/crootss@v0.7.0/croot-model.min.js"></script>
 ```
 
 `croot-model.js` opsional: hanya perlu untuk model glTF/GLB. Ia memuat [model-viewer](https://modelviewer.dev/) (±235 KB terkompresi) dan menggerakkan kameranya mengikuti langkah dan fragmen. Panduan: https://crootss.if.co.id/docs/3d/
@@ -133,7 +133,7 @@ Alat ini menulis SVG garis dan label ke HTML, serta posisi `--croot-x/y/scale` u
 ## API
 
 ```js
-import { croot } from 'https://cdn.jsdelivr.net/gh/crootss/crootss@v0.6.0/croot.min.js';
+import { croot } from 'https://cdn.jsdelivr.net/gh/crootss/crootss@v0.7.0/croot.min.js';
 
 const deck = croot('#deck', { fit: 0.9, pullback: 1, hash: true, keyboard: true, touch: true, overview: '#peta', debug: false, presenter: true, layout: null, tilt: 0, explore: false, tools: true });
 deck.next(); deck.prev(); deck.goto(3); deck.goto('id-node'); deck.overview();
